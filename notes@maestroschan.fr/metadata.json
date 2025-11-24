@@ -8,10 +8,15 @@
 		"41",
 		"42",
 		"43",
-		"44"
+		"44",
+		"45",
+		"46",
+		"47",
+		"48",
+		"49"
 	],
 	"url": "https://github.com/maoschanz/notes-extension-gnome",
 	"uuid": "notes@maestroschan.fr",
 	"settings-schema": "org.gnome.shell.extensions.notes-extension",
-	"version": 0
+	"version": 24
 }
