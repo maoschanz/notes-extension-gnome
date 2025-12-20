@@ -6,18 +6,11 @@ A GNOME Shell extension providing customizable sticky notes.
 
 ### Compatible versions
 
-Version 22 has been released the 20/11/2021
-
-| GNOME Shell version | Extension version 23 | 22  | 20  | 19  | 18  |
-|---------------------|----------------------|-----|-----|-----|-----|
-| **42**              | Yes                  | No  |     |     |     |
-| **41**              | Yes                  | No  |     |     |     |
-| **40**              | ??                   | No  |     |     |     |
-| **3.38**            |                      | Yes | Yes | Yes |     |
-| **3.36**            |                      | Yes | Yes | Yes | Yes |
-| **3.34**            |                      |     |     | ??  | Yes |
-| **3.32**            |                      |     |     | ??  | Yes |
-| **3.30**            |                      |     |     | ??  | Yes |
+| GNOME Shell version | Extension version |
+|---------------------|-------------------|
+| **45 - 49**         | 24                |
+| **40 - 44**         | 23                |
+| **3.36 - 3.38**     | 22                |
 
 ### Available languages
 
