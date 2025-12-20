@@ -2,194 +2,183 @@
 // GPL v3
 // Copyright 2018-2021 Romain F. T.
 
-const{ GObject, Gtk, Gdk, GdkPixbuf, GLib } = imports.gi;
-const Mainloop = imports.mainloop;
+import GObject from 'gi://GObject';
+import Gtk from 'gi://Gtk';
+import Gdk from 'gi://Gdk';
+import GdkPixbuf from 'gi://GdkPixbuf';
+import GLib from 'gi://GLib';
 
-const Gettext = imports.gettext.domain('notes-extension');
-const _ = Gettext.gettext;
-
-const ExtensionUtils = imports.misc.extensionUtils;
-const Me = ExtensionUtils.getCurrentExtension();
-
-function init() {
-	ExtensionUtils.initTranslations();
-}
-
-let SETTINGS = ExtensionUtils.getSettings();
+import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 //------------------------------------------------------------------------------
 
-const NotesSettingsWidget = new GObject.Class({
-	Name: 'NotesSettingsWidget',
-	GTypeName: 'NotesSettingsWidget',
+export default class NotesPreferences extends ExtensionPreferences {
+	fillPreferencesWindow(window) {
+		const settings = this.getSettings();
+		const builder = new Gtk.Builder();
+		builder.add_from_file(this.path + '/prefs.ui');
 
-	_init () {
-		let builder = new Gtk.Builder();
-		builder.add_from_file(Me.path+'/prefs.ui');
-		this.prefs_stack = builder.get_object('prefs_stack');
+		const prefsStack = builder.get_object('prefs_stack');
 
-		this._buildSettingsPage(builder);
-		this._buildHelpPage(builder);
+		this._buildSettingsPage(builder, settings);
+		this._buildHelpPage(builder, settings);
 		this._buildAboutPage(builder);
-	},
 
-	//--------------------------------------------------------------------------
+		// Create a preferences page from the stack
+		const page = new Gtk.StackPage();
+		window.add(prefsStack);
+	}
 
-	_buildSettingsPage (builder) {
-		let RELOAD_TEXT = _("Modifications will be effective after reloading the extension.");
+	_buildSettingsPage(builder, settings) {
+		const RELOAD_TEXT = _("Modifications will be effective after reloading the extension.");
 
 		// Position of the notes (layer)
-		let radioBtn1 = builder.get_object('radio1');
-		let radioBtn2 = builder.get_object('radio2');
-		let radioBtn3 = builder.get_object('radio3');
-		switch (SETTINGS.get_string('layout-position')) {
+		const radioBtn1 = builder.get_object('radio1');
+		const radioBtn2 = builder.get_object('radio2');
+		const radioBtn3 = builder.get_object('radio3');
+
+		switch (settings.get_string('layout-position')) {
 			case 'above-all':
 				radioBtn1.set_active(true);
-			break;
+				break;
 			case 'on-background':
 				radioBtn2.set_active(true);
-			break;
+				break;
 			case 'cycle-layers':
 				radioBtn3.set_active(true);
-			break;
-			default: break;
+				break;
+			default:
+				break;
 		}
-		this._connectRadioBtn('above-all', radioBtn1);
-		this._connectRadioBtn('on-background', radioBtn2);
-		this._connectRadioBtn('cycle-layers', radioBtn3);
+
+		this._connectRadioBtn('above-all', radioBtn1, settings);
+		this._connectRadioBtn('on-background', radioBtn2, settings);
+		this._connectRadioBtn('cycle-layers', radioBtn3, settings);
 
 		//----------------------------------------------------------------------
 
-		let focus_switch = builder.get_object('focus_switch');
-		focus_switch.set_state(SETTINGS.get_boolean('auto-focus'));
-		focus_switch.connect('notify::active', (widget) => {
-			SETTINGS.set_boolean('auto-focus', widget.active);
+		const focusSwitch = builder.get_object('focus_switch');
+		focusSwitch.set_active(settings.get_boolean('auto-focus'));
+		focusSwitch.connect('notify::active', (widget) => {
+			settings.set_boolean('auto-focus', widget.active);
 		});
 
 		//----------------------------------------------------------------------
 
-		// The "hide icon" switch has to be build before the keybinding switch
-		this._hide_switch = builder.get_object('hide_switch');
-		this._hide_switch.set_state(SETTINGS.get_boolean('hide-icon'));
-		this._hide_switch.connect('notify::active', (widget) => {
-			SETTINGS.set_boolean('hide-icon', widget.active);
+		// The "hide icon" switch has to be built before the keybinding switch
+		const hideSwitch = builder.get_object('hide_switch');
+		hideSwitch.set_active(settings.get_boolean('hide-icon'));
+		hideSwitch.connect('notify::active', (widget) => {
+			settings.set_boolean('hide-icon', widget.active);
 		});
 
 		//----------------------------------------------------------------------
 
 		// Context: %s will be replaced with the default keyboard shortcut
-		let default_kbs_label = _("Default value is %s");
-		default_kbs_label = default_kbs_label.replace('%s', "<Super><Alt>n");
+		let defaultKbsLabel = _("Default value is %s");
+		defaultKbsLabel = defaultKbsLabel.replace('%s', "<Super><Alt>n");
 
 		// Text entry
-		let keybinding_entry = builder.get_object('keybinding_entry');
-		keybinding_entry.set_sensitive(SETTINGS.get_boolean('use-shortcut'));
-		keybinding_entry.set_tooltip_text(default_kbs_label);
+		const keybindingEntry = builder.get_object('keybinding_entry');
+		keybindingEntry.set_sensitive(settings.get_boolean('use-shortcut'));
+		keybindingEntry.set_tooltip_text(defaultKbsLabel);
 
-		builder.get_object('default-kbs-help-1').set_label(default_kbs_label);
+		builder.get_object('default-kbs-help-1').set_label(defaultKbsLabel);
 		builder.get_object('default-kbs-help-2').set_label(RELOAD_TEXT);
 
-		if (SETTINGS.get_strv('notes-kb-shortcut') != '') {
-			keybinding_entry.text = SETTINGS.get_strv('notes-kb-shortcut')[0];
+		const shortcut = settings.get_strv('notes-kb-shortcut');
+		if (shortcut && shortcut.length > 0) {
+			keybindingEntry.text = shortcut[0];
 		}
 
 		// "Apply" button
-		let keybinding_button = builder.get_object('keybinding_button');
-		keybinding_button.set_sensitive(SETTINGS.get_boolean('use-shortcut'));
+		const keybindingButton = builder.get_object('keybinding_button');
+		keybindingButton.set_sensitive(settings.get_boolean('use-shortcut'));
 
-		keybinding_button.connect('clicked', (widget) => {
-			SETTINGS.set_strv('notes-kb-shortcut', [keybinding_entry.text]);
+		keybindingButton.connect('clicked', () => {
+			settings.set_strv('notes-kb-shortcut', [keybindingEntry.text]);
 		});
 
 		// "Enable shortcut" switch
-		let keybinding_switch = builder.get_object('keybinding_switch');
-		keybinding_switch.set_state(SETTINGS.get_boolean('use-shortcut'));
+		const keybindingSwitch = builder.get_object('keybinding_switch');
+		keybindingSwitch.set_active(settings.get_boolean('use-shortcut'));
 
-		keybinding_switch.connect('notify::active', (widget) => {
-			SETTINGS.set_boolean('use-shortcut', widget.active);
-			keybinding_entry.sensitive = widget.active;
-			keybinding_button.sensitive = widget.active;
-			this._hide_switch.sensitive = widget.active;
+		keybindingSwitch.connect('notify::active', (widget) => {
+			settings.set_boolean('use-shortcut', widget.active);
+			keybindingEntry.sensitive = widget.active;
+			keybindingButton.sensitive = widget.active;
+			hideSwitch.sensitive = widget.active;
 		});
 
 		//----------------------------------------------------------------------
 
 		// The default color of the very first note
-		let color_btn = builder.get_object('default_rgb_btn');
-		let colorArray = SETTINGS.get_strv('first-note-rgb');
-		let rgba = new Gdk.RGBA();
+		const colorBtn = builder.get_object('default_rgb_btn');
+		const colorArray = settings.get_strv('first-note-rgb');
+		const rgba = new Gdk.RGBA();
 		rgba.red = parseFloat(colorArray[0]);
 		rgba.green = parseFloat(colorArray[1]);
 		rgba.blue = parseFloat(colorArray[2]);
 		rgba.alpha = 1.0;
-		color_btn.set_rgba(rgba);
+		colorBtn.set_rgba(rgba);
 
-		color_btn.connect('color-set', (widget) => {
-			rgba = widget.get_rgba();
-			SETTINGS.set_strv('first-note-rgb', [
-				rgba.red.toString(),
-				rgba.green.toString(),
-				rgba.blue.toString()
+		colorBtn.connect('color-set', (widget) => {
+			const newRgba = widget.get_rgba();
+			settings.set_strv('first-note-rgb', [
+				newRgba.red.toString(),
+				newRgba.green.toString(),
+				newRgba.blue.toString()
 			]);
 		});
-	},
+	}
 
-	_connectRadioBtn(strId, widget) {
-		widget.connect('toggled', (widget) => {
-			SETTINGS.set_string('layout-position', strId);
+	_connectRadioBtn(strId, widget, settings) {
+		widget.connect('toggled', () => {
+			if (widget.get_active()) {
+				settings.set_string('layout-position', strId);
+			}
 		});
-	},
+	}
 
-	//--------------------------------------------------------------------------
+	_buildHelpPage(builder, settings) {
+		const helpUrl = this.metadata.url.toString() + "/blob/master/user-help/README.md";
+		builder.get_object('help_btn').set_uri(helpUrl);
 
-	_buildHelpPage(builder) {
-		let help_url = Me.metadata.url.toString();
-		help_url += "/blob/master/user-help/README.md";
-		builder.get_object('help_btn').set_uri(help_url);
-
-		let data_button = builder.get_object('backup_btn');
-		data_button.connect('clicked', (widget) => {
-			let datadir = GLib.build_pathv('/', [GLib.get_user_data_dir(), 'notes@maestroschan.fr']);
+		const dataButton = builder.get_object('backup_btn');
+		dataButton.connect('clicked', () => {
+			const datadir = GLib.build_pathv('/', [GLib.get_user_data_dir(), 'notes@maestroschan.fr']);
 			GLib.spawn_command_line_async('xdg-open ' + datadir);
 		});
 
-		let reset_button = builder.get_object('reset_btn');
-		reset_button.connect('clicked', (widget) => {
-			SETTINGS.set_boolean('ugly-hack', !SETTINGS.get_boolean('ugly-hack'));
+		const resetButton = builder.get_object('reset_btn');
+		resetButton.connect('clicked', () => {
+			settings.set_boolean('ugly-hack', !settings.get_boolean('ugly-hack'));
 		});
-	},
-
-	//--------------------------------------------------------------------------
+	}
 
 	_buildAboutPage(builder) {
-		builder.get_object('about_icon').set_from_pixbuf(
-			GdkPixbuf.Pixbuf.new_from_file_at_size(Me.path +
-		                             '/screenshots/about_picture.png', 163, 114)
-		);
+		try {
+			builder.get_object('about_icon').set_from_pixbuf(
+				GdkPixbuf.Pixbuf.new_from_file_at_size(
+					this.path + '/screenshots/about_picture.png', 163, 114
+				)
+			);
+		} catch (e) {
+			console.log('Could not load about picture: ' + e.message);
+		}
 
-		let ext_version = _("Version %s").replace('%s', Me.metadata.version.toString());
-		builder.get_object('label_version').set_label(ext_version)
+		const extVersion = _("Version %s").replace('%s', this.metadata.version.toString());
+		builder.get_object('label_version').set_label(extVersion);
 
-		let translation_credits = builder.get_object('translation_credits').get_label();
-		if (translation_credits == 'translator-credits') {
+		const translationCredits = builder.get_object('translation_credits').get_label();
+		if (translationCredits === 'translator-credits') {
 			builder.get_object('translation_label').set_label('');
 			builder.get_object('translation_credits').set_label('');
 		}
 
-		let ext_report_url = Me.metadata.url.toString();
-		builder.get_object('report_link_button').set_uri(ext_report_url);
+		const extReportUrl = this.metadata.url.toString();
+		builder.get_object('report_link_button').set_uri(extReportUrl);
 	}
-
-});
-
-//------------------------------------------------------------------------------
-
-// I guess this is like the "enable" in extension.js : something called each
-// time he user try to access the settings' window
-function buildPrefsWidget() {
-	let widget = new NotesSettingsWidget();
-	return widget.prefs_stack;
 }
 
 //------------------------------------------------------------------------------
-

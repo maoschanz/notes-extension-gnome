@@ -2,19 +2,16 @@
 // GPL v3
 // Copyright 2018-2021 Romain F. T.
 
-const { Clutter, St } = imports.gi;
-const Main = imports.ui.main;
-const PopupMenu = imports.ui.popupMenu;
-const ShellEntry = imports.ui.shellEntry;
-const Signals = imports.signals;
-const Util = imports.misc.util;
+import Clutter from 'gi://Clutter';
+import St from 'gi://St';
+import GObject from 'gi://GObject';
 
-const ExtensionUtils = imports.misc.extensionUtils;
-const Me = ExtensionUtils.getCurrentExtension();
-const Extension = Me.imports.extension;
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-const Gettext = imports.gettext.domain('notes-extension');
-const _ = Gettext.gettext;
+import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+
+import * as ExtensionModule from './extension.js';
 
 const PRESET_COLORS = {
 	'red': [200, 0, 0],
@@ -52,11 +49,7 @@ class NoteOptionsMenu {
 	}
 
 	_redisplay () {
-		this.super_menu.removeAll(); //-----------------------------------------
-
-	//	this.super_menu.addAction(_("Edit title"), this._onEditTitle.bind(this));
-
-	//	this._appendSeparator(); //---------------------------------------------
+		this.super_menu.removeAll();
 
 		this.size_item = new PopupMenu.PopupBaseMenuItem({
 			reactive: false,
@@ -68,7 +61,7 @@ class NoteOptionsMenu {
 		this.super_menu.addMenuItem(this.size_item);
 		this._buildSizeItem();
 
-		this._appendSeparator(); //---------------------------------------------
+		this._appendSeparator();
 
 		this.color1_item = new PopupMenu.PopupBaseMenuItem({
 			reactive: false,
@@ -100,9 +93,9 @@ class NoteOptionsMenu {
 		this.super_menu.addMenuItem(colorSubmenuItem);
 		this._buildCustomColorMenu(colorSubmenuItem.menu);
 
-		this._appendSeparator(); //---------------------------------------------
+		this._appendSeparator();
 
-		this.super_menu.addAction(_("Settings"), this._onSettings);
+		this.super_menu.addAction(_("Settings"), this._onSettings.bind(this));
 	}
 
 	_buildCustomColorMenu (colorSubmenu) {
@@ -134,7 +127,7 @@ class NoteOptionsMenu {
 		colorEntry.set_text(textContent);
 		colorEntry.style = 'background-color: ' + bgColorCSS + '; color: #FFFFFF';
 
-		colorMenuItem.actor.add_child(colorEntry);
+		colorMenuItem.add_child(colorEntry);
 		this._customColorEntries.push(colorEntry);
 		colorSubmenu.addMenuItem(colorMenuItem);
 	}
@@ -177,9 +170,9 @@ class NoteOptionsMenu {
 		smaller.connect('clicked', this._onSmaller.bind(this));
 		bigger.connect('clicked', this._onBigger.bind(this));
 
-		this.size_item.actor.add_child(sizeLabel);
-		this.size_item.actor.add_child(smaller);
-		this.size_item.actor.add_child(bigger);
+		this.size_item.add_child(sizeLabel);
+		this.size_item.add_child(smaller);
+		this.size_item.add_child(bigger);
 	}
 
 	_addColorButton (color, line) {
@@ -193,9 +186,9 @@ class NoteOptionsMenu {
 			x_align: Clutter.ActorAlign.CENTER,
 		});
 		if (line == 1) {
-			this.color1_item.actor.add_child(btn);
+			this.color1_item.add_child(btn);
 		} else {
-			this.color2_item.actor.add_child(btn);
+			this.color2_item.add_child(btn);
 		}
 		btn.connect('clicked', this._onApply.bind(this, color));
 	}
@@ -212,12 +205,11 @@ class NoteOptionsMenu {
 	}
 
 	_onSettings () {
-		if (typeof ExtensionUtils.openPrefs === 'function') {
-			ExtensionUtils.openPrefs();
-		} else {
-			Util.spawn(['gnome-shell-extension-prefs', 'notes@maestroschan.fr']);
+		const extensionObject = Extension.lookupByUUID('notes@maestroschan.fr');
+		if (extensionObject) {
+			extensionObject.openPreferences();
 		}
-		Extension.NOTES_MANAGER._hideNotes();
+		ExtensionModule.NOTES_MANAGER._hideNotes();
 	}
 
 	_onEditTitle () {
@@ -231,7 +223,7 @@ class NoteOptionsMenu {
 
 	popup (activatingButton) {
 		this._redisplay();
-		this.super_menu.toggle();//.open();
+		this.super_menu.toggle();
 	}
 
 	_onBigger () {
@@ -241,12 +233,11 @@ class NoteOptionsMenu {
 	_onSmaller () {
 		this._source._note.changeFontSize(-1);
 	}
-};
-Signals.addSignalMethods(NoteOptionsMenu.prototype);
+}
 
 //------------------------------------------------------------------------------
 
-var NoteRoundButton = class NoteRoundButton {
+export class NoteRoundButton {
 	constructor (note, icon, accessibleName) {
 		this._note = note;
 		this.actor = new St.Button({
@@ -272,13 +263,7 @@ var NoteRoundButton = class NoteRoundButton {
 
 	addMenu () {
 		this._menu = null;
-		try {
-			// before 3.33, the constructor uses this.actor
-			this._menuManager = new PopupMenu.PopupMenuManager(this);
-		} catch (e) {
-			// after 3.33, the constructor uses directly the parameter
-			this._menuManager = new PopupMenu.PopupMenuManager(this.actor);
-		}
+		this._menuManager = new PopupMenu.PopupMenuManager(this.actor);
 		this.actor.connect('button-press-event', this.popupMenu.bind(this));
 	}
 
@@ -293,13 +278,10 @@ var NoteRoundButton = class NoteRoundButton {
 			});
 			this._menuManager.addMenu(this._menu.super_menu);
 		}
-		this.emit('menu-state-changed', true);
 		this.actor.set_hover(true);
 		this._menu.popup();
 		return false;
 	}
-};
-Signals.addSignalMethods(NoteRoundButton.prototype);
+}
 
 //------------------------------------------------------------------------------
-
