@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Notes\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-08-07 16:26+0200\n"
+"POT-Creation-Date: 2026-08-05 10:05+0200\n"
 "PO-Revision-Date: 2020-10-29 17:42+0300\n"
 "Last-Translator: Muha Aliss <muhaaliss@pm.me>\n"
 "Language-Team: Türkçe\n"
@@ -23,13 +23,13 @@ msgstr ""
 msgid "Show notes"
 msgstr "Notları göster"
 
-#: notes@maestroschan.fr/extension.js
-msgid "Notes extension error: failed to load a note"
-msgstr "Notlar uzantısı hatası: not yüklenemedi"
-
 #: notes@maestroschan.fr/extension.js notes@maestroschan.fr/prefs.ui
 msgid "Notes"
 msgstr "Notlar"
+
+#: notes@maestroschan.fr/extension.js
+msgid "Failed to load a note; check the GNOME Shell log."
+msgstr "Not yüklenemedi; GNOME Shell günlüğünü denetleyin."
 
 #: notes@maestroschan.fr/extension.js
 msgid "Restart the extension to apply the changes"
@@ -240,3 +240,6 @@ msgstr ""
 #: notes@maestroschan.fr/prefs.ui
 msgid "Don't use a keyboard shortcut that already exists."
 msgstr ""
+
+#~ msgid "Notes extension error: failed to load a note"
+#~ msgstr "Notlar uzantısı hatası: not yüklenemedi"

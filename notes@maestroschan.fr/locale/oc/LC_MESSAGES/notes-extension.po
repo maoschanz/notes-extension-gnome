@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-08-07 16:28+0200\n"
+"POT-Creation-Date: 2026-08-05 10:05+0200\n"
 "PO-Revision-Date: 2023-02-08 21:07+0100\n"
 "Last-Translator: Quentin PAGÈS\n"
 "Language-Team: \n"
@@ -21,13 +21,13 @@ msgstr ""
 msgid "Show notes"
 msgstr "Afichar las nòtas"
 
-#: notes@maestroschan.fr/extension.js
-msgid "Notes extension error: failed to load a note"
-msgstr "Error de Notes extensions : cargament impossible de la nòta"
-
 #: notes@maestroschan.fr/extension.js notes@maestroschan.fr/prefs.ui
 msgid "Notes"
 msgstr "Nòtas"
+
+#: notes@maestroschan.fr/extension.js
+msgid "Failed to load a note; check the GNOME Shell log."
+msgstr "Cargament impossible d'una nòta ; consultatz lo jornal de GNOME Shell."
 
 #: notes@maestroschan.fr/extension.js
 msgid "Restart the extension to apply the changes"
@@ -226,3 +226,6 @@ msgstr "Las claus de modificacions devon èsser entre croquets"
 #: notes@maestroschan.fr/prefs.ui
 msgid "Don't use a keyboard shortcut that already exists."
 msgstr "Utilizetz pas un acorchi de clavièr qu'existís ja."
+
+#~ msgid "Notes extension error: failed to load a note"
+#~ msgstr "Error de Notes extensions : cargament impossible de la nòta"

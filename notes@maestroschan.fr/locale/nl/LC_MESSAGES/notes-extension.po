@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-08-07 16:26+0200\n"
+"POT-Creation-Date: 2026-08-05 10:05+0200\n"
 "PO-Revision-Date: 2022-03-28 13:56+0200\n"
 "Last-Translator: Heimen Stoffels <vistausss@fastmail.com>\n"
 "Language-Team: Dutch <vistausss@outlook.com>\n"
@@ -22,13 +22,13 @@ msgstr ""
 msgid "Show notes"
 msgstr "Notities tonen"
 
-#: notes@maestroschan.fr/extension.js
-msgid "Notes extension error: failed to load a note"
-msgstr "Foutmelding: de notitie kan niet worden geladen"
-
 #: notes@maestroschan.fr/extension.js notes@maestroschan.fr/prefs.ui
 msgid "Notes"
 msgstr "Notities"
+
+#: notes@maestroschan.fr/extension.js
+msgid "Failed to load a note; check the GNOME Shell log."
+msgstr "De notitie kan niet worden geladen; controleer het GNOME Shell-logboek."
 
 #: notes@maestroschan.fr/extension.js
 msgid "Restart the extension to apply the changes"
@@ -237,3 +237,5 @@ msgstr "Sneltoetsen dienen tussen chevrons te worden geplaatst"
 msgid "Don't use a keyboard shortcut that already exists."
 msgstr "Deze sneltoets is al in gebruik."
 
+#~ msgid "Notes extension error: failed to load a note"
+#~ msgstr "Foutmelding: de notitie kan niet worden geladen"

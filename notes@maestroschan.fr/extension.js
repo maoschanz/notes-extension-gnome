@@ -102,7 +102,10 @@ class NotesManager {
 		try {
 			this._allNotes.push(new NoteBox.NoteBox(nextId, colorString, fontSize));
 		} catch (e) {
-			Main.notify(_("Notes extension error: failed to load a note"));
+			Main.notify(
+				_("Notes"),
+				_("Failed to load a note; check the GNOME Shell log.")
+			);
 			console.log('failed to create note n°' + nextId.toString());
 			console.log(e);
 		}

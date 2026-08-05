@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-08-07 16:26+0200\n"
+"POT-Creation-Date: 2026-08-05 10:05+0200\n"
 "PO-Revision-Date: 2022-09-06 17:25+0200\n"
 "Last-Translator: David Astillero Pérez <dastillero@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -23,13 +23,13 @@ msgstr ""
 msgid "Show notes"
 msgstr "Mostrar notas"
 
-#: notes@maestroschan.fr/extension.js
-msgid "Notes extension error: failed to load a note"
-msgstr "Error de extensión de notas: Hubo un error al cargar la nota"
-
 #: notes@maestroschan.fr/extension.js notes@maestroschan.fr/prefs.ui
 msgid "Notes"
 msgstr "Notas"
+
+#: notes@maestroschan.fr/extension.js
+msgid "Failed to load a note; check the GNOME Shell log."
+msgstr "No se pudo cargar una nota; consulte el registro de GNOME Shell."
 
 #: notes@maestroschan.fr/extension.js
 msgid "Restart the extension to apply the changes"
@@ -158,9 +158,9 @@ msgid ""
 "them). If you want to <b>get a copy of your notes</b>, this button opens the "
 "folder where they are."
 msgstr ""
-"Tus notas se guardan en el disco en diferentes ocasiones (principalmente cuando "
-"las ocultas). Si quieres <b>obtener una copia de tus notas</b>, este botón "
-"abre la carpeta donde se encuentran."
+"Tus notas se guardan en el disco en diferentes ocasiones (principalmente "
+"cuando las ocultas). Si quieres <b>obtener una copia de tus notas</b>, este "
+"botón abre la carpeta donde se encuentran."
 
 #: notes@maestroschan.fr/prefs.ui
 msgid "Open the storage directory"
@@ -220,8 +220,8 @@ msgstr "Traducción:"
 #: notes@maestroschan.fr/prefs.ui
 msgid "translator-credits"
 msgstr ""
-"Carmen Ortega Mateos <ortegamateos.carmen@gmail.com>"
-"  David Astillero Pérez <datillero@gmail.com>"
+"Carmen Ortega Mateos <ortegamateos.carmen@gmail.com>  David Astillero Pérez "
+"<datillero@gmail.com>"
 
 #: notes@maestroschan.fr/prefs.ui
 msgid "Report bugs or ideas"
@@ -243,3 +243,6 @@ msgstr "Las teclas modificadoras deben estar entre antilambdas"
 #: notes@maestroschan.fr/prefs.ui
 msgid "Don't use a keyboard shortcut that already exists."
 msgstr "No usar un atajo de teclado que ya exista."
+
+#~ msgid "Notes extension error: failed to load a note"
+#~ msgstr "Error de extensión de notas: Hubo un error al cargar la nota"

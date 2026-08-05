@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-08-07 16:26+0200\n"
+"POT-Creation-Date: 2026-08-05 10:05+0200\n"
 "PO-Revision-Date: 2022-01-13 11:03-0300\n"
 "Last-Translator: Clóvis Fabrício Costa <github.nosklo@0sg.net>\n"
 "Language-Team: Brazillian Portuguese\n"
@@ -22,13 +22,13 @@ msgstr ""
 msgid "Show notes"
 msgstr "Mostrar notas"
 
-#: notes@maestroschan.fr/extension.js
-msgid "Notes extension error: failed to load a note"
-msgstr "Erro na extensão: Falhou ao carregar nota"
-
 #: notes@maestroschan.fr/extension.js notes@maestroschan.fr/prefs.ui
 msgid "Notes"
 msgstr "Notas"
+
+#: notes@maestroschan.fr/extension.js
+msgid "Failed to load a note; check the GNOME Shell log."
+msgstr "Falha ao carregar uma nota; verifique o log do GNOME Shell."
 
 #: notes@maestroschan.fr/extension.js
 msgid "Restart the extension to apply the changes"
@@ -235,3 +235,5 @@ msgstr "Modificadores precisam estar entre menor e maior"
 msgid "Don't use a keyboard shortcut that already exists."
 msgstr "Não use um atalho de teclado que já existe."
 
+#~ msgid "Notes extension error: failed to load a note"
+#~ msgstr "Erro na extensão: Falhou ao carregar nota"

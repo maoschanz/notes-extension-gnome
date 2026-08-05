@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-08-07 16:26+0200\n"
+"POT-Creation-Date: 2026-08-05 10:05+0200\n"
 "PO-Revision-Date: 2022-04-23 23:41+0200\n"
 "Last-Translator: Dawid Jandziński <quark@fedora>\n"
 "Language-Team: Greek\n"
@@ -21,12 +21,12 @@ msgstr ""
 msgid "Show notes"
 msgstr ""
 
-#: notes@maestroschan.fr/extension.js
-msgid "Notes extension error: failed to load a note"
-msgstr ""
-
 #: notes@maestroschan.fr/extension.js notes@maestroschan.fr/prefs.ui
 msgid "Notes"
+msgstr ""
+
+#: notes@maestroschan.fr/extension.js
+msgid "Failed to load a note; check the GNOME Shell log."
 msgstr ""
 
 #: notes@maestroschan.fr/extension.js
