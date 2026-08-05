@@ -2,20 +2,20 @@
 // GPL v3
 // Copyright 2018-2021 Romain F. T.
 
-const { Clutter, St, GLib, Gio } = imports.gi;
-const Main = imports.ui.main;
-const ShellEntry = imports.ui.shellEntry;
-const GrabHelper = imports.ui.grabHelper;
+import Clutter from 'gi://Clutter';
+import St from 'gi://St';
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+import Pango from 'gi://Pango';
 
-const ExtensionUtils = imports.misc.extensionUtils;
-const Me = ExtensionUtils.getCurrentExtension();
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as GrabHelper from 'resource:///org/gnome/shell/ui/grabHelper.js';
 
-const Menus = Me.imports.menus;
-const Extension = Me.imports.extension;
-const Dialog = Me.imports.dialog;
+import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const Gettext = imports.gettext.domain('notes-extension');
-const _ = Gettext.gettext;
+import * as Menus from './menus.js';
+import * as Extension from './extension.js';
+import * as Dialog from './dialog.js';
 
 // ~/.local/share/notes@maestroschan.fr
 const PATH = GLib.build_pathv('/', [GLib.get_user_data_dir(), 'notes@maestroschan.fr']);
@@ -27,7 +27,7 @@ const MIN_WIDTH = 200;
 
 function stringFromArray(data){
 	if (data instanceof Uint8Array) {
-		return imports.byteArray.toString(data);
+		return new TextDecoder().decode(data);
 	} else {
 		return data.toString();
 	}
@@ -41,7 +41,7 @@ function stringFromArray(data){
  * other methods are here for managing note state through buttons, or to
  * interact with the NotesManager singleton.
  */
-var NoteBox = class NoteBox {
+export class NoteBox {
 	constructor (id, color, fontSize) {
 		this.id = id;
 		this._fontSize = fontSize;
@@ -96,7 +96,7 @@ var NoteBox = class NoteBox {
 		clutterText.set_single_line_mode(false);
 		clutterText.set_activatable(false); // we can press Enter
 		clutterText.set_line_wrap(true);
-		clutterText.set_line_wrap_mode(imports.gi.Pango.WrapMode.WORD_CHAR);
+		clutterText.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR);
 
 		this._entryBox = new St.BoxLayout({
 			reactive: true,
@@ -106,18 +106,17 @@ var NoteBox = class NoteBox {
 		});
 
 		this._entryBox.add_child(this.noteEntry);
-		this._scrollView.add_actor(this._entryBox); // yes, actually add_actor
+		this._scrollView.set_child(this._entryBox);
 		this.actor.add_child(this._scrollView);
 
 		//----------------------------------------------------------------------
 
 		this._grabHelper = new GrabHelper.GrabHelper(this.noteEntry)
-		if (Extension.AUTO_FOCUS) { // TODO dynamically update this setting
+		if (Extension.AUTO_FOCUS) {
 			this.noteEntry.connect('enter-event', this._getKeyFocus.bind(this));
 			this.noteEntry.connect('leave-event', this._leaveKeyFocus.bind(this));
 		} else {
 			this.noteEntry.connect('button-press-event', this._getKeyFocus.bind(this));
-			// this.noteEntry.connect('key-focus-in', this._redraw.bind(this)); // FIXME doesn't work
 			this.noteEntry.connect('leave-event', this._leaveKeyFocus.bind(this));
 		}
 		this.actor.connect('notify::hover', this._applyActorStyle.bind(this));
@@ -130,7 +129,6 @@ var NoteBox = class NoteBox {
 		this.loadIntoCorrectLayer();
 		this._setNotePosition();
 		this._loadText();
-		// ShellEntry.addContextMenu(this.noteEntry); // FIXME doesn't work
 		this._initStyle();
 
 		this.grabX = this._x + 100;
@@ -138,21 +136,9 @@ var NoteBox = class NoteBox {
 	}
 
 	/*
-	 * The headerbar contains the UI controls to manage the note:
-	 * - The 'new note' button creates a note with the same color and font size,
-	 *   but with random coordinates, an empty text, and an harcoded size.
-	 * - The 'delete' button asks the user to confirm if they really wants to
-	 *   delete the note (see `dialog.js`), and if yes the object is destroyed,
-	 *   and a method from the NotesManager is called to correctly delete the
-	 *   corresponding files.
-	 * - The 'move' button, which isn't styled as a button but looks like an
-	 *   empty space. It simulates a kind of wacky window dragging.
-	 * - The 'options' button, showing a menu defined in menus.js
-	 * - The 'resize' button, which uses the same dragging mecanism as 'move',
-	 *   to resize the note from its upper-right corner.
+	 * The headerbar contains the UI controls to manage the note
 	 */
 	_buildHeaderbar () {
-		// This is the regular header, as described above.
 		this._buttonsBox = new St.BoxLayout({
 			vertical: false,
 			visible: true,
@@ -181,7 +167,6 @@ var NoteBox = class NoteBox {
 		this.moveBox = new St.Button({
 			x_expand: true,
 			style_class: 'notesTitleButton',
-			// label: 'example title'
 		});
 		this._buttonsBox.add_child(this.moveBox);
 
@@ -213,7 +198,6 @@ var NoteBox = class NoteBox {
 
 	_openDeleteDialog () {
 		let noteText = this.noteEntry.get_text();
-		// The text has to be truncated to avoid issues with long notes
 		let lines = noteText.split("\n")
 		if(lines.length > 10) {
 			noteText = lines[0] + "\n" + lines[1] + "\n" + lines[2] + "\n[...]\n";
@@ -279,10 +263,9 @@ var NoteBox = class NoteBox {
 
 	removeFromCorrectLayer () {
 		if (Extension.NOTES_MANAGER.notesNeedChromeTracking()) {
-//			Main.layoutManager.untrackChrome(this.actor);
 			Main.layoutManager.removeChrome(this.actor);
 		} else {
-			Main.layoutManager._backgroundGroup.remove_actor(this.actor);
+			Main.layoutManager._backgroundGroup.remove_child(this.actor);
 		}
 	}
 
@@ -325,8 +308,6 @@ var NoteBox = class NoteBox {
 	//--------------------------------------------------------------------------
 
 	_applyTitleChange () {
-		// TODO
-		// ...
 		this.onlySave();
 	}
 
@@ -468,10 +449,6 @@ var NoteBox = class NoteBox {
 		this.onlySave();
 	}
 
-	/*
-	 * This applies the color from the menu. Metadata is saved after applying
-	 * the new CSS.
-	 */
 	applyColorAndSave (r, g, b) {
 		this._applyColor(r, g, b)
 		this.onlySave();
@@ -483,12 +460,6 @@ var NoteBox = class NoteBox {
 		Extension.NOTES_MANAGER.createNote(this.customColor, this._fontSize);
 	}
 
-	/*
-	 * This applies the color, from the menu (`applyColorAndSave`) or the
-	 * constructor (direct call). It requires some string manipulations since
-	 * the color is saved in the text file using an 'r,g,b' string format. Then,
-	 * the text coloration and the CSS is updated.
-	 */
 	_applyColor (r, g, b) {
 		if (Number.isNaN(r)) r = 255;
 		if (Number.isNaN(g)) g = 255;
@@ -515,7 +486,7 @@ var NoteBox = class NoteBox {
 		let file = Gio.file_new_for_path(PATH + '/' + this.id.toString() + '_text');
 		let [result, contents] = file.load_contents(null);
 		if (!result) {
-			log('Could not read file: ' + PATH);
+			console.log('Could not read file: ' + PATH);
 		}
 		let content = stringFromArray(contents);
 
@@ -531,12 +502,6 @@ var NoteBox = class NoteBox {
 		GLib.file_set_contents(file, noteText);
 	}
 
-	/*
-	 * This tries to find a random [x,y] which doesn't overlap with an existing
-	 * note's header and which isn't out of the primary monitor. Of course, if
-	 * there is notes everywhere, it just abandons computation, and sets the
-	 * note in a random position (within the monitor or course).
-	 */
 	_computeRandomPosition () {
 		let x;
 		let y;
@@ -564,7 +529,6 @@ var NoteBox = class NoteBox {
 	_loadState () {
 		let fname = GLib.build_filenamev([PATH, this.id.toString() + '_state']);
 		if (!GLib.file_test(fname, GLib.FileTest.EXISTS)) {
-			// If a _text file has no corresponding _state file
 			this._createDefaultState(fname);
 		}
 
@@ -572,7 +536,7 @@ var NoteBox = class NoteBox {
 		let [result, contents] = file.load_contents(null);
 		let stringContent;
 		if (!result) {
-			log("Could not read sticky note state file: " + fname);
+			console.log("Could not read sticky note state file: " + fname);
 			stringContent = this._createDefaultState(fname);
 		} else {
 			stringContent = stringFromArray(contents);
@@ -598,7 +562,6 @@ var NoteBox = class NoteBox {
 		noteState += this._fontSize.toString() + ';';
 		noteState += this.entry_is_visible.toString() + ';';
 
-		//log('_saveState | ' + this.id.toString() + ' | ' + noteState);
 		let file = GLib.build_filenamev([PATH, this.id.toString() + '_state']);
 		GLib.file_set_contents(file, noteState);
 	}
@@ -616,7 +579,6 @@ var NoteBox = class NoteBox {
 		this.actor.destroy();
 		this.actor = null;
 	}
-};
+}
 
 //------------------------------------------------------------------------------
-

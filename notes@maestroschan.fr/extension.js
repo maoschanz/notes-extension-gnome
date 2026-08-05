@@ -2,61 +2,28 @@
 // GPL v3
 // Copyright 2018-2021 Romain F. T.
 
-const { St, Shell, GLib, Gio, Meta } = imports.gi;
-const PanelMenu = imports.ui.panelMenu;
-const Panel = imports.ui.panel;
-const Main = imports.ui.main;
-const Mainloop = imports.mainloop;
+import St from 'gi://St';
+import Shell from 'gi://Shell';
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+import Meta from 'gi://Meta';
 
-const ExtensionUtils = imports.misc.extensionUtils;
-const Me = ExtensionUtils.getCurrentExtension();
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-const NoteBox = Me.imports.noteBox;
+import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const Gettext = imports.gettext.domain('notes-extension');
-const _ = Gettext.gettext;
+import * as NoteBox from './noteBox.js';
 
 //------------------------------------------------------------------------------
 
 const PATH = GLib.build_pathv('/', [GLib.get_user_data_dir(), 'notes@maestroschan.fr']);
 // which is usually ~/.local/share/notes@maestroschan.fr
 
-var NOTES_MANAGER;
-var SETTINGS;
-var LAYER_SETTING;
-var AUTO_FOCUS;
-
-function init() {
-	ExtensionUtils.initTranslations();
-	try {
-		let a = Gio.file_new_for_path(PATH);
-		if (!a.query_exists(null)) {
-			a.make_directory(null);
-		}
-	} catch (e) {
-		log(e.message);
-	}
-	LAYER_SETTING = '';
-}
-
-function enable() {
-	SETTINGS = ExtensionUtils.getSettings();
-	AUTO_FOCUS = SETTINGS.get_boolean('auto-focus'); // XXX crado
-
-	NOTES_MANAGER = new NotesManager();
-}
-
-function disable() {
-	NOTES_MANAGER.destroy();
-
-	if (NOTES_MANAGER) {
-		NOTES_MANAGER = null;
-	}
-
-	if (SETTINGS) {
-		SETTINGS = null;
-	}
-}
+export let NOTES_MANAGER;
+export let SETTINGS;
+export let LAYER_SETTING;
+export let AUTO_FOCUS;
 
 //------------------------------------------------------------------------------
 
@@ -135,9 +102,12 @@ class NotesManager {
 		try {
 			this._allNotes.push(new NoteBox.NoteBox(nextId, colorString, fontSize));
 		} catch (e) {
-			Main.notify(_("Notes extension error: failed to load a note"));
-			log('failed to create note n°' + nextId.toString());
-			log(e);
+			Main.notify(
+				_("Notes"),
+				_("Failed to load a note; check the GNOME Shell log.")
+			);
+			console.log('failed to create note n°' + nextId.toString());
+			console.log(e);
 		}
 	}
 
@@ -187,7 +157,7 @@ class NotesManager {
 
 	_hideNotes () {
 		this._onlyHideNotes();
-		this._timeout_id = Mainloop.timeout_add(10, () => {
+		this._timeout_id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 10, () => {
 			this._timeout_id = null;
 			// saving to the disk is slightly delayed to give the illusion that
 			// the extension doesn't freeze the system
@@ -217,7 +187,6 @@ class NotesManager {
 		if(!this._notesLoaded) {
 			this._loadAllNotes();
 		}
-		// log('_onButtonPressed');
 
 		let preventReshowing = false;
 		if(LAYER_SETTING === 'cycle-layers') {
@@ -295,7 +264,6 @@ class NotesManager {
 	}
 
 	_updateFocusSetting () {
-		// XXX currently not very user-friendly
 		Main.notify(
 			_("Notes"),
 			_("Restart the extension to apply the changes")
@@ -360,11 +328,43 @@ class NotesManager {
 		this.panel_button.destroy();
 
 		if (this._timeout_id) {
-			Mainloop.source_remove(this._timeout_id);
+			GLib.source_remove(this._timeout_id);
 			this._timeout_id = null;
 		}
 	}
-};
+}
 
 //------------------------------------------------------------------------------
 
+export default class NotesExtension extends Extension {
+	enable() {
+		try {
+			let a = Gio.file_new_for_path(PATH);
+			if (!a.query_exists(null)) {
+				a.make_directory(null);
+			}
+		} catch (e) {
+			console.log(e.message);
+		}
+		LAYER_SETTING = '';
+
+		SETTINGS = this.getSettings();
+		AUTO_FOCUS = SETTINGS.get_boolean('auto-focus');
+
+		NOTES_MANAGER = new NotesManager();
+	}
+
+	disable() {
+		NOTES_MANAGER.destroy();
+
+		if (NOTES_MANAGER) {
+			NOTES_MANAGER = null;
+		}
+
+		if (SETTINGS) {
+			SETTINGS = null;
+		}
+	}
+}
+
+//------------------------------------------------------------------------------

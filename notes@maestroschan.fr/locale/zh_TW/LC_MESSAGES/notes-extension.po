@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-08-07 16:26+0200\n"
+"POT-Creation-Date: 2026-08-05 10:05+0200\n"
 "PO-Revision-Date: 2020-06-23 17:24+0800\n"
 "Last-Translator: Nesquate <nesquate.100001@gmail.com>\n"
 "Language-Team: \n"
@@ -17,13 +17,13 @@ msgstr ""
 msgid "Show notes"
 msgstr "顯示便箋"
 
-#: notes@maestroschan.fr/extension.js
-msgid "Notes extension error: failed to load a note"
-msgstr "Notes 擴充套件錯誤 : 載入便箋失敗"
-
 #: notes@maestroschan.fr/extension.js notes@maestroschan.fr/prefs.ui
 msgid "Notes"
 msgstr ""
+
+#: notes@maestroschan.fr/extension.js
+msgid "Failed to load a note; check the GNOME Shell log."
+msgstr "載入便箋失敗；請查看 GNOME Shell 日誌。"
 
 #: notes@maestroschan.fr/extension.js
 msgid "Restart the extension to apply the changes"
@@ -233,3 +233,5 @@ msgstr ""
 msgid "Don't use a keyboard shortcut that already exists."
 msgstr ""
 
+#~ msgid "Notes extension error: failed to load a note"
+#~ msgstr "Notes 擴充套件錯誤 : 載入便箋失敗"

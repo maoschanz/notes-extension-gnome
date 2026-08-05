@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-08-07 16:26+0200\n"
+"POT-Creation-Date: 2026-08-05 10:05+0200\n"
 "PO-Revision-Date: 2022-08-07 20:42+0100\n"
 "Last-Translator: Albano Battistella <albano_battistella@hotmail.com>\n"
 "Language-Team: \n"
@@ -22,13 +22,13 @@ msgstr ""
 msgid "Show notes"
 msgstr "Mostra note"
 
-#: notes@maestroschan.fr/extension.js
-msgid "Notes extension error: failed to load a note"
-msgstr "Errore estensione di Notes: caricamento di una nota non riuscito"
-
 #: notes@maestroschan.fr/extension.js notes@maestroschan.fr/prefs.ui
 msgid "Notes"
 msgstr "Note"
+
+#: notes@maestroschan.fr/extension.js
+msgid "Failed to load a note; check the GNOME Shell log."
+msgstr "Caricamento di una nota non riuscito; controllare il registro di GNOME Shell."
 
 #: notes@maestroschan.fr/extension.js
 msgid "Restart the extension to apply the changes"
@@ -178,13 +178,13 @@ msgstr ""
 "I file che terminano con \"_text\" contengono il testo scritto nelle note"
 
 #: notes@maestroschan.fr/prefs.ui
-#| msgid "Back"
 msgid "Backup"
 msgstr "Backup"
 
 #: notes@maestroschan.fr/prefs.ui
 msgid "Explanations about how to use this extension can be found here:"
-msgstr "Spiegazioni su come utilizzare questa estensione possono essere trovate qui:"
+msgstr ""
+"Spiegazioni su come utilizzare questa estensione possono essere trovate qui:"
 
 #: notes@maestroschan.fr/prefs.ui
 msgid "Online help manual"
@@ -241,3 +241,6 @@ msgstr "I tasti di modifica devono essere compresi tra chevrons"
 #: notes@maestroschan.fr/prefs.ui
 msgid "Don't use a keyboard shortcut that already exists."
 msgstr "Non utilizzare una scorciatoia da tastiera già esistente."
+
+#~ msgid "Notes extension error: failed to load a note"
+#~ msgstr "Errore estensione di Notes: caricamento di una nota non riuscito"
