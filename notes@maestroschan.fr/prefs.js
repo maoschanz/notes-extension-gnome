@@ -24,8 +24,6 @@ export default class NotesPreferences extends ExtensionPreferences {
 		this._buildHelpPage(builder, settings);
 		this._buildAboutPage(builder);
 
-		// Create a preferences page from the stack
-		const page = new Gtk.StackPage();
 		window.add(prefsStack);
 	}
 
