@@ -3,6 +3,7 @@
 // Copyright 2018-2021 Romain F. T.
 
 import GObject from 'gi://GObject';
+import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
 import Gdk from 'gi://Gdk';
 import GdkPixbuf from 'gi://GdkPixbuf';
@@ -24,7 +25,21 @@ export default class NotesPreferences extends ExtensionPreferences {
 		this._buildHelpPage(builder, settings);
 		this._buildAboutPage(builder);
 
-		window.add(prefsStack);
+		// Adw.PreferencesWindow.add() only accepts Adw.PreferencesPage, so the
+		// notebook built by the .ui file has to be wrapped into one.
+		const page = new Adw.PreferencesPage({
+			title: this.metadata.name,
+		});
+		const group = new Adw.PreferencesGroup();
+		const row = new Adw.ActionRow();
+
+		prefsStack.set_hexpand(true);
+		prefsStack.set_vexpand(true);
+
+		row.add_suffix(prefsStack);
+		group.add(row);
+		page.add(group);
+		window.add(page);
 	}
 
 	_buildSettingsPage(builder, settings) {
